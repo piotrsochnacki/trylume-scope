@@ -13,6 +13,7 @@ import {
   Folder,
   HelpCircle,
   Loader2,
+  Menu,
   Mic,
   Moon,
   Paperclip,
@@ -670,6 +671,7 @@ function TryLumeCouncilWorkspace() {
   const [stressDelayMonths, setStressDelayMonths] = useState<number>(0);
   const [stressCostOverrunPct, setStressCostOverrunPct] = useState<number>(0);
   const [isRailExpanded, setIsRailExpanded] = useState<boolean>(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [thinkingStepIndex, setThinkingStepIndex] = useState<number>(0);
   const [thinkingProgressPct, setThinkingProgressPct] = useState<number>(0);
   const [voiceRecordingSeconds, setVoiceRecordingSeconds] = useState<number>(4);
@@ -1445,13 +1447,89 @@ function TryLumeCouncilWorkspace() {
       {/* Full-Bleed Crisp TryLume Scope Workspace */}
       <div
         data-testid="floating-desktop-window"
-        className="relative w-full h-screen flex overflow-hidden bg-[#ffffff] text-[#111111] dark:bg-[#050505] dark:text-white transition-colors duration-300"
+        className="relative w-full h-dvh flex overflow-hidden bg-[#ffffff] text-[#111111] dark:bg-[#050505] dark:text-white transition-colors duration-300"
       >
-        {/* 2. Left Vertical Icon Rail */}
+        {/* Mobile Slide-Over Navigation Drawer (< 768px only) */}
+        {isMobileMenuOpen && (
+          <div
+            data-testid="mobile-nav-drawer"
+            className="fixed inset-0 z-50 md:hidden flex"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+          >
+            <div
+              className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+            <div className="relative z-10 w-64 max-w-[82vw] h-full flex flex-col py-5 px-4 bg-[#f8f8f7] dark:bg-[#0a0a0a] border-r border-black/[0.08] dark:border-white/[0.09] shadow-2xl">
+              <div className="flex items-center justify-between px-1 pb-4 border-b border-black/[0.08] dark:border-white/[0.09]">
+                <BrandLogo />
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-[#5e5e5e] dark:text-white/65 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer"
+                >
+                  <X strokeWidth={1.75} className="h-4 w-4" />
+                </button>
+              </div>
+              <nav className="flex flex-col gap-1.5 mt-4 flex-1 overflow-y-auto">
+                {NAV_ITEMS.map(({ id, icon: Icon }) => {
+                  const isActive = activeTab === id;
+                  const localizedLabel = t.nav[id] ?? id;
+                  return (
+                    <button
+                      key={`mobile-${id}`}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(id);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className={cn(
+                        "w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-sm font-medium transition-all cursor-pointer",
+                        isActive
+                          ? "bg-[#0a0a0a] text-white dark:bg-white dark:text-[#0a0a0a]"
+                          : "text-[#5e5e5e] dark:text-white/65 hover:text-[#111111] dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
+                      )}
+                    >
+                      <Icon strokeWidth={1.75} className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{localizedLabel}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+              <div className="pt-3 mt-3 border-t border-black/[0.08] dark:border-white/[0.09] flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("Help & User Manual");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-sm font-medium transition-all cursor-pointer",
+                    activeTab === "Help & User Manual"
+                      ? "bg-[#0a0a0a] text-white dark:bg-white dark:text-[#0a0a0a]"
+                      : "text-[#5e5e5e] dark:text-white/65 hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
+                  )}
+                >
+                  <HelpCircle strokeWidth={1.75} className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{t.helpButton}</span>
+                </button>
+                <div className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono text-[#2b2b2b] dark:text-white/75 bg-white dark:bg-white/[0.05] border border-black/[0.09] dark:border-white/[0.1]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#38b2a3]" />
+                  <span>{activeAgents.length} Active Seats</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 2. Left Vertical Icon Rail (Desktop >= 768px) */}
         <aside
           data-testid="left-icon-rail"
           className={cn(
-            "relative z-20 shrink-0 h-full flex flex-col py-6 border-r border-black/[0.08] dark:border-white/[0.09] bg-[#f8f8f7] dark:bg-[#0a0a0a] select-none transition-all duration-200",
+            "relative z-20 shrink-0 h-full hidden md:flex flex-col py-6 border-r border-black/[0.08] dark:border-white/[0.09] bg-[#f8f8f7] dark:bg-[#0a0a0a] select-none transition-all duration-200",
             isRailExpanded
               ? "w-60 px-4 items-stretch"
               : "w-[68px] items-center"
@@ -1590,20 +1668,30 @@ function TryLumeCouncilWorkspace() {
         </aside>
 
         {/* Right Main Workspace Area */}
-        <div className="relative z-10 flex-1 flex flex-col overflow-y-auto">
+        <div className="relative z-10 flex-1 min-w-0 flex flex-col overflow-y-auto overflow-x-hidden">
           {/* 3. Ultra-Minimalist Top Header Bar */}
-          <header className="sticky top-0 z-40 px-6 sm:px-8 py-4 bg-[#ffffff]/90 dark:bg-[#050505]/90 backdrop-blur-md border-b border-black/[0.08] dark:border-white/[0.09] grid grid-cols-3 items-center gap-3 shrink-0 transition-colors duration-200">
-            <div className="flex items-center justify-start" />
+          <header className="sticky top-0 z-40 px-4 sm:px-8 py-3 sm:py-4 bg-[#ffffff]/90 dark:bg-[#050505]/90 backdrop-blur-md border-b border-black/[0.08] dark:border-white/[0.09] grid grid-cols-3 items-center gap-2 sm:gap-3 shrink-0 transition-colors duration-200">
+            <div className="flex items-center justify-start">
+              <button
+                type="button"
+                data-testid="mobile-menu-trigger"
+                onClick={() => setIsMobileMenuOpen(true)}
+                aria-label="Open navigation menu"
+                className="md:hidden w-9 h-9 rounded-full flex items-center justify-center bg-[#f8f8f7] dark:bg-white/[0.06] border border-black/[0.1] dark:border-white/[0.1] text-[#111111] dark:text-white cursor-pointer"
+              >
+                <Menu strokeWidth={1.75} className="h-4 w-4" />
+              </button>
+            </div>
 
             <h1
               data-testid="top-bar-page-title"
-              className="text-[15px] font-semibold tracking-[-0.02em] text-center text-[#111111] dark:text-white"
+              className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.02em] text-center truncate text-[#111111] dark:text-white"
             >
               {t.nav[activeTab] ?? activeTab}
             </h1>
 
-            <div className="flex items-center justify-end gap-3">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono text-[#2b2b2b] dark:text-white/75 bg-[#f8f8f7] dark:bg-white/[0.05] border border-black/[0.09] dark:border-white/[0.1]">
+            <div className="flex items-center justify-end gap-2 sm:gap-3">
+              <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono text-[#2b2b2b] dark:text-white/75 bg-[#f8f8f7] dark:bg-white/[0.05] border border-black/[0.09] dark:border-white/[0.1]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#38b2a3]" />
                 <span>{activeAgents.length} Active Seats</span>
               </span>
@@ -1640,7 +1728,7 @@ function TryLumeCouncilWorkspace() {
           </header>
 
           {/* Main Spatial Glass Workspace Content */}
-          <main className="flex-1 w-full max-w-none mx-auto px-6 sm:px-8 pt-5 pb-16 flex flex-col overflow-visible">
+          <main className="flex-1 w-full max-w-none mx-auto px-4 sm:px-8 pt-4 sm:pt-5 pb-16 flex flex-col overflow-visible">
             {activeTab === "New Brief" ? (
               <>
                 {/* Phase 4: Prominent Red-Tinted Glassmorphic Hard Policy Violation Banner at the very top of the board */}
