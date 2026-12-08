@@ -1,32 +1,40 @@
-# TryLume Voice | Zero-UI AI Automation Agent
+# TryLume Scope — Multi-Agent AI Risk & SLA Feasibility Scanner
 
-TryLume Voice is an applied AI application designed to completely eliminate manual form-clicking and field reporting friction. It captures unstructured chaos (voice notes, photos of defects, or loose field observations), processes it through multimodal LLM APIs, and enforces strict data structure to generate ready-to-use business reports.
+**TryLume Scope** is a multi-agent AI decision-support application designed to evaluate project proposals, contracts, and SLA feasibility before teams commit budget or engineering capacity.
 
-## 🚀 The Business Problem Solved
-Field workers, sales reps, and logistics personnel waste thousands of hours manually inputting data into CRMs, ERPs, or Excel sheets. Traditional apps require navigating complex UIs. TryLume Voice introduces a **Zero-UI approach**: provide the data naturally, and the system handles the strict formatting, validation, and export.
+Instead of relying on a single fragile prompt, TryLume Scope orchestrates parallel specialist AI agents paired with deterministic validation checks, structured JSON schemas, and auditable `GO / NO-GO` decision records.
 
-## ⚙️ Core Architecture & Guardrails
+## Architecture Flow
 
-*   **Multimodal Processing:** Seamlessly handles both audio dictation and image analysis using leading LLM APIs.
-*   **Strict JSON Schema Enforcement:** Acts as a primary guardrail. The LLM is restricted to outputting only validated, strictly typed JSON objects, preventing hallucinations in the final report.
-*   **Enterprise-Grade Privacy:** Reports (.xlsx via SheetJS, PDF generation) are compiled **locally in the browser**. No sensitive corporate data is sent to external servers for document generation.
-*   **Offline-Ready Foundation:** Built with service workers and aggressive cache-busting tailored for mobile environments (iOS Safari) to ensure high availability in the field.
+```mermaid
+flowchart LR
+    A[Project Brief / SLA Input] --> B[Multi-Agent Debate Loop]
+    B --> C[Parallel Specialist Agents<br/>Risk, Legal/SLA, Delivery, Finance]
+    C --> D[Deterministic Checks & Policy Veto Gates]
+    D --> E[Structured GO / NO-GO Decision + Analytics]
+```
 
-## 🛠 Tech Stack
-*   **Frontend:** React, TypeScript, Vite, Tailwind CSS
-*   **AI Integration:** Google Cloud Vertex AI (Gemini) / DeepSeek API
-*   **Data Processing:** SheetJS (`xlsx`), Local PDF generation (`jsPDF`)
-*   **Architecture:** Agentic workflows with prompt chaining and strict output formatting
+## Core Capabilities
 
-## 🔒 Security Note
-This project adheres to strict security practices. API keys and Google Cloud Project IDs are managed entirely via environment variables and are never committed to version control.
+- **Multi-Agent Debate Pipeline (`src/services/vertexBoardService.ts`):** Parallel LLM evaluation roles analyzing project scope, SLA bottlenecks, and delivery risks with structured output enforcement.
+- **Agent Roster & Knowledge Base (`AgentRosterView`, `KnowledgeBaseView`):** Configurable specialist personas and reusable reference rules for consistent evaluations.
+- **Decision History & Risk Analytics (`PastDecisionsView`, `AnalyticsView`):** Persistent audit trail of past `GO / NO-GO` evaluations with risk bottleneck breakdowns.
+- **Automated Test Suite (`Vitest`):** Unit and pipeline tests covering the debate loop (`debateLoopPipeline.test.ts`), views, routing, and service worker updates.
+- **Container-Ready:** Includes `Dockerfile` and `.dockerignore` for reproducible cloud deployments.
 
-## 💻 Local Setup
+## Tech Stack
+
+- **Framework & UI:** React, TypeScript, TanStack Start / Router, Vite, Tailwind CSS, shadcn/ui
+- **AI & Orchestration:** Google Cloud Vertex AI (Gemini), multi-agent debate pipeline, strict JSON schema validation
+- **Data & Persistence:** Drizzle ORM, Supabase
+- **Testing & Quality:** Vitest, Testing Library, ESLint, Prettier
+
+## Local Setup
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/piotrsochnacki/trylume-voice.git
-   cd trylume-voice
+   git clone https://github.com/piotrsochnacki/trylume-scope.git
+   cd trylume-scope
    ```
 2. Install dependencies:
    ```bash
@@ -36,8 +44,12 @@ This project adheres to strict security practices. API keys and Google Cloud Pro
    ```bash
    cp .env.example .env
    ```
-   Fill in your `GOOGLE_CLOUD_PROJECT` and API credentials in `.env`.
-4. Start the development server:
+   Fill in your Vertex AI / Supabase credentials in `.env` (never commit `.env`).
+4. Run the development server:
    ```bash
    npm run dev
+   ```
+5. Run automated tests:
+   ```bash
+   npm test
    ```
