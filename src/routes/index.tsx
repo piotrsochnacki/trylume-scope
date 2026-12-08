@@ -453,8 +453,8 @@ function BrandLogo() {
     >
       <span
         data-testid="brand-logo-wordmark"
-        className="font-logo inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.025em] text-[#0a0a0a] dark:text-white leading-none"
-        style={{ fontFamily: TRYLUME_VOICE_LOGO_FONT }}
+        className="font-logo inline-flex items-center gap-[9px] text-[1.24rem] font-semibold tracking-[-0.025em] text-[#0a0a0a] dark:text-white leading-none"
+        style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
       >
         <span>TryLume</span>
         <svg
@@ -462,7 +462,7 @@ function BrandLogo() {
           fill="none"
           aria-hidden="true"
           data-testid="brand-logo-mark"
-          className="w-[19px] h-[19px] shrink-0 block"
+          className="w-[22px] h-[22px] shrink-0 block"
         >
           <path fill="currentColor" d="M10.8 1.5A9.2 9.2 0 0 0 10.8 19.9V1.5Z" />
           <path fill="currentColor" d="M13.2 4.1A9.2 9.2 0 0 1 13.2 22.5V4.1Z" />
