@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trylume-scope",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".output/public"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "RATE_LIMIT_KV",
+      "id": "92f55c2012334f888b51b8f46d0d5e77"
+    }
+  ],
+  "vars": {
+    "MAX_RPM_PER_IP": "6",
+    "MAX_DAILY_PER_IP": "30",
+    "MAX_GLOBAL_DAILY": "150"
+  },
+  "routes": [
+    {
+      "pattern": "scope.trylume.pl",
+      "custom_domain": true
+    }
+  ]
+}

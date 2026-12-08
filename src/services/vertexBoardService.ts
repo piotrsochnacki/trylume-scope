@@ -1980,11 +1980,28 @@ export function generatePathToGreenRemediation(
   };
 }
 
+function readRuntimeEnv(key: string): string {
+  const cfEnv = (globalThis as Record<string, unknown>).__TRYLUME_ENV__ as
+    | Record<string, unknown>
+    | undefined;
+  const fromCf = cfEnv && typeof cfEnv[key] === "string" ? String(cfEnv[key]).trim() : "";
+  if (fromCf) return fromCf;
+  if (typeof process !== "undefined" && process.env && typeof process.env[key] === "string") {
+    return String(process.env[key]).trim();
+  }
+  return "";
+}
+
 function getVertexClient(): GoogleGenAI {
+  const apiKey = readRuntimeEnv("GEMINI_API_KEY");
+  if (apiKey) {
+    return new GoogleGenAI({ apiKey });
+  }
+
   const project =
-    process.env["VITE_GCP_PROJECT_ID"] ||
-    process.env["GOOGLE_CLOUD_PROJECT"] ||
-    process.env["VERTEX_PROJECT_ID"] ||
+    readRuntimeEnv("VITE_GCP_PROJECT_ID") ||
+    readRuntimeEnv("GOOGLE_CLOUD_PROJECT") ||
+    readRuntimeEnv("VERTEX_PROJECT_ID") ||
     DEFAULT_GCP_PROJECT_ID;
 
   return new GoogleGenAI({
@@ -2474,6 +2491,7 @@ export async function callVertexJsonWithMeta<T>(
   const generationConfig = {
     systemInstruction: options.systemInstruction,
     temperature: options.temperature,
+    maxOutputTokens: 2048,
     responseMimeType: "application/json",
     responseSchema: options.responseSchema,
   };
@@ -2502,6 +2520,9 @@ export async function callVertexJsonWithMeta<T>(
     const lowerMsg = message.toLowerCase();
     const isResilienceFallbackTrigger =
       lowerMsg.includes("429") ||
+      lowerMsg.includes("403") ||
+      lowerMsg.includes("permission") ||
+      lowerMsg.includes("billing") ||
       lowerMsg.includes("rate") ||
       lowerMsg.includes("quota") ||
       lowerMsg.includes("resource_exhausted") ||
